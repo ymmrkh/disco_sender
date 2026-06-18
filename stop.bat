@@ -6,7 +6,14 @@ if not exist "%PIDFILE%" (
   pause
   exit /b
 )
-set /p PID=<"%PIDFILE%"
+for /f "usebackq tokens=* delims=" %%A in ("%PIDFILE%") do set PID=%%A
 echo PID %PID% を停止します...
 taskkill /PID %PID% /F
+if %errorlevel% equ 0 (
+  echo 停止しました。
+  del "%PIDFILE%"
+) else (
+  echo 停止に失敗しました。既に終了している可能性があります。
+)
 endlocal
+pause
